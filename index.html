@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Kirim Ucapan & Doa Terbaik</title>
@@ -27,11 +27,11 @@
           },
           colors: {
             brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
             }
           },
           boxShadow: {
@@ -124,16 +124,17 @@
 </head>
 
 <body id="appBody"
-  class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+  class="bg-gradient-to-br from-slate-50 via-emerald-50/40 to-sky-50/60 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
 
   <!-- ==================== TAMPILAN NORMAL (FORM & DAFTAR) ==================== -->
   <div id="normalView" class="flex-1 flex flex-col">
     <!-- Decorative Top Gradient Header -->
     <div
-      class="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-700 pt-10 pb-24 px-5 text-white">
+      class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-600 to-blue-700 pt-10 pb-24 px-5 text-white">
       <!-- Subtle Background Shapes -->
       <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-      <div class="absolute top-12 -left-16 w-48 h-48 rounded-full bg-indigo-400/20 blur-xl pointer-events-none"></div>
+      <div class="absolute top-12 -left-16 w-48 h-48 rounded-full bg-sky-300/20 blur-xl pointer-events-none"></div>
+      <div class="absolute bottom-0 right-1/4 w-40 h-40 rounded-full bg-emerald-300/15 blur-2xl pointer-events-none"></div>
 
       <div class="max-w-lg mx-auto text-center relative z-10">
         <!-- Tombol Login / Status Admin di Pojok Kanan Atas -->
@@ -153,7 +154,7 @@
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
           Kirim Ucapan Selamat
         </h1>
-        <p class="mt-2 text-indigo-100 text-sm sm:text-base leading-relaxed max-w-md mx-auto">
+        <p class="mt-2 text-emerald-50 text-sm sm:text-base leading-relaxed max-w-md mx-auto">
           Tuliskan doa dan ucapan terbaik Anda. Pesan Anda akan langsung tersimpan dan tampil di dinding ucapan maupun
           layar acara.
         </p>
@@ -251,7 +252,7 @@
 
       <!-- Panel Kontrol Khusus Admin (Muncul hanya setelah Login Admin) -->
       <section id="adminPanel"
-        class="hidden bg-white rounded-2xl shadow-card border border-indigo-200 p-4 sm:p-5 space-y-3 animate-card">
+        class="hidden bg-white rounded-2xl shadow-card border border-emerald-200 p-4 sm:p-5 space-y-3 animate-card">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span
@@ -267,7 +268,7 @@
         <div
           class="pt-1 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div class="space-y-0.5">
-            <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-600 uppercase tracking-wider">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-teal-700 uppercase tracking-wider">
               <span>🎥</span>
               <span>Overlay OBS & vMix</span>
             </div>
@@ -277,7 +278,7 @@
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
             <button type="button" id="copyOverlayBtn"
-              class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
+              class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-50 to-sky-50 hover:from-emerald-100 hover:to-sky-100 text-teal-800 font-semibold text-xs transition flex items-center justify-center gap-1.5 active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round"
                   d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
@@ -344,12 +345,13 @@
 
   <!-- ==================== MODAL LOGIN ADMIN ==================== -->
   <div id="adminModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-sm p-6 space-y-4 animate-card">
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950/60 via-slate-950/55 to-blue-950/60 backdrop-blur-sm">
+    <div class="relative overflow-hidden bg-white rounded-3xl shadow-2xl border border-emerald-100 w-full max-w-sm p-6 space-y-4 animate-card">
+      <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500"></div>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span
-            class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">🔐</span>
+            class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-100 to-sky-100 text-teal-700 flex items-center justify-center text-base">🔐</span>
           <h3 class="text-base font-bold text-slate-800">Login Admin</h3>
         </div>
         <button type="button" id="closeAdminModal"
@@ -513,12 +515,14 @@
     // Membuat inisial nama dan warna avatar konsisten
     function getAvatarProps(name) {
       const colors = [
-        'bg-indigo-100 text-indigo-700',
         'bg-emerald-100 text-emerald-700',
-        'bg-amber-100 text-amber-700',
-        'bg-rose-100 text-rose-700',
+        'bg-teal-100 text-teal-700',
         'bg-sky-100 text-sky-700',
-        'bg-purple-100 text-purple-700'
+        'bg-cyan-100 text-cyan-700',
+        'bg-blue-100 text-blue-700',
+        'bg-lime-100 text-lime-700',
+        'bg-amber-100 text-amber-700',
+        'bg-rose-100 text-rose-700'
       ];
       const cleanName = name.trim();
       const parts = cleanName.split(' ');
@@ -866,30 +870,30 @@
 
       // Render kartu ucapan bergaya Broadcast Lower-Third modern
       overlayCardContainer.innerHTML = `
-        <div id="activeOverlayCard" class="overlay-enter relative overflow-hidden rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.45)] p-5 sm:p-6 text-white">
+        <div id="activeOverlayCard" class="overlay-enter relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950/95 via-teal-950/95 to-blue-950/95 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(2,44,55,0.5)] p-5 sm:p-6 text-white">
           <!-- Garis Aksen Gradien di Kiri -->
-          <div class="absolute left-0 top-0 bottom-0 w-2 bg-gradient-to-b from-indigo-400 via-brand-500 to-purple-500"></div>
+          <div class="absolute left-0 top-0 bottom-0 w-2 bg-gradient-to-b from-emerald-300 via-teal-300 to-sky-400"></div>
           
           <div class="flex items-start gap-4 pl-2">
             <!-- Avatar Inisial -->
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-base text-white shadow-lg shrink-0 border border-white/20">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 flex items-center justify-center font-bold text-base text-white shadow-lg shrink-0 border border-white/30">
               ${escapeHTML(initials)}
             </div>
 
             <!-- Konten Nama & Ucapan -->
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-indigo-300">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-cyan-200">
                   <span>✨</span> Ucapan Selamat
                 </span>
-                <span class="text-xs text-slate-400 font-medium">
+                <span class="text-xs text-white/60 font-medium">
                   ${escapeHTML(item.timestamp || '')}
                 </span>
               </div>
               <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight truncate mt-0.5">
                 ${escapeHTML(item.nama)}
               </h3>
-              ${details ? `<p class="mt-0.5 text-xs text-indigo-200">${escapeHTML(details)}</p>` : ''}
+              ${details ? `<p class="mt-0.5 text-xs text-emerald-100">${escapeHTML(details)}</p>` : ''}
               <p class="mt-1.5 text-sm sm:text-base text-slate-100 leading-relaxed font-normal break-words">
                 "${escapeHTML(item.ucapan)}"
               </p>
