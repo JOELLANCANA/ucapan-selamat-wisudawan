@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kirim Ucapan & Doa Terbaik</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 40px -10px rgba(0, 0, 0, 0.08)',
+            'card': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Optimasi tampilan khusus iOS & Android */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Mencegah auto-zoom pada input di iOS Safari (font-size wajib >= 16px) */
+    input, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Custom Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Animasi muncul kartu */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animasi Kartu Overlay OBS / vMix */
+    @keyframes overlayIn {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes overlayOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.96);
+      }
+    }
+    .overlay-enter {
+      animation: overlayIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .overlay-exit {
+      animation: overlayOut 0.5s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    }
+  </style>
+</head>
+
+<body id="appBody" class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+
+  <!-- ==================== TAMPILAN NORMAL (FORM & DAFTAR) ==================== -->
+  <div id="normalView" class="flex-1 flex flex-col">
+    <!-- Decorative Top Gradient Header -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-700 pt-10 pb-24 px-5 text-white">
+      <!-- Subtle Background Shapes -->
+      <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute top-12 -left-16 w-48 h-48 rounded-full bg-indigo-400/20 blur-xl pointer-events-none"></div>
+
+      <div class="max-w-lg mx-auto text-center relative z-10">
+        <!-- Tombol Login / Status Admin di Pojok Kanan Atas -->
+        <div class="flex justify-end mb-3">
+          <button 
+            type="button" 
+            id="adminToggleBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-xs font-semibold text-white transition active:scale-95"
+          >
+            <span id="adminBtnIcon">🔒</span>
+            <span id="adminBtnLabel">Admin</span>
+          </button>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-medium tracking-wide mb-4">
+          <span>✨</span>
+          <span>Buku Tamu & Ucapan Digital</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
+          Kirim Ucapan Selamat
+        </h1>
+        <p class="mt-2 text-indigo-100 text-sm sm:text-base leading-relaxed max-w-md mx-auto">
+          Tuliskan doa dan ucapan terbaik Anda. Pesan Anda akan langsung tersimpan dan tampil di dinding ucapan maupun layar acara.
+        </p>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 -mt-16 pb-16 relative z-20 space-y-6">
+
+      <!-- Form Card -->
+      <section class="bg-white rounded-3xl shadow-soft border border-slate-100 p-6 sm:p-7">
+        <form id="ucapanForm" class="space-y-5" novalidate>
+          
+          <!-- Input Nama Lengkap -->
+          <div>
+            <label for="nama" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nama Lengkap <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <input 
+                type="text" 
+                id="nama" 
+                name="nama" 
+                required
+                maxlength="60"
+                autocomplete="name"
+                placeholder="Contoh: Budi Santoso"
+                class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition duration-200"
+              />
+            </div>
+            <p id="namaError" class="hidden mt-1.5 text-xs font-medium text-rose-500">
+              Mohon masukkan nama lengkap Anda.
+            </p>
+          </div>
+
+          <!-- Input Hubungan -->
+          <div>
+            <label for="hubungan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Hubungan dengan Wisudawan <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="hubungan"
+              name="hubungan"
+              required
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition duration-200"
+            >
+              <option value="" disabled selected>Pilih hubungan</option>
+              <option value="Orang Tua">Orang Tua</option>
+              <option value="Wali">Wali</option>
+              <option value="Saudara">Saudara</option>
+            </select>
+            <p id="hubunganError" class="hidden mt-1.5 text-xs font-medium text-rose-500">
+              Mohon pilih hubungan Anda dengan wisudawan.
+            </p>
+          </div>
+
+          <!-- Input Nama Wisudawan -->
+          <div>
+            <label for="namaWisudawan" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Nama Wisudawan <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="namaWisudawan"
+              name="namaWisudawan"
+              required
+              maxlength="60"
+              placeholder="Contoh: Siti Aminah"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition duration-200"
+            />
+            <p id="namaWisudawanError" class="hidden mt-1.5 text-xs font-medium text-rose-500">
+              Mohon masukkan nama wisudawan.
+            </p>
+          </div>
+
+          <!-- Input Ucapan -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="ucapan" class="block text-sm font-semibold text-slate-700">
+                Ucapan & Doa <span class="text-rose-500">*</span>
+              </label>
+              <span id="charCount" class="text-xs font-medium text-slate-400">0 / 300</span>
+            </div>
+            <textarea 
+              id="ucapan" 
+              name="ucapan" 
+              rows="4" 
+              required
+              maxlength="300"
+              placeholder="Tuliskan ucapan selamat dan doa terbaik Anda di sini..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition duration-200 resize-none"
+            ></textarea>
+            <p id="ucapanError" class="hidden mt-1.5 text-xs font-medium text-rose-500">
+              Mohon tuliskan ucapan selamat Anda.
+            </p>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            id="submitBtn"
+            class="w-full py-3.5 px-6 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold text-base shadow-lg shadow-brand-600/25 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:pointer-events-none"
+          >
+            <span id="btnText">Kirim Ucapan</span>
+            <svg id="btnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            </svg>
+            <!-- Spinner saat loading -->
+            <svg id="btnSpinner" class="hidden animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </button>
+
+        </form>
+      </section>
+
+      <!-- Panel Kontrol Khusus Admin (Muncul hanya setelah Login Admin) -->
+      <section id="adminPanel" class="hidden bg-white rounded-2xl shadow-card border border-indigo-200 p-4 sm:p-5 space-y-3 animate-card">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[11px] font-bold uppercase tracking-wider">Mode Admin Aktif</span>
+          </div>
+          <button 
+            type="button" 
+            id="logoutAdminBtn"
+            class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition"
+          >
+            Keluar Admin
+          </button>
+        </div>
+
+        <div class="pt-1 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-600 uppercase tracking-wider">
+              <span>🎥</span>
+              <span>Overlay OBS & vMix</span>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Salin link overlay transparan atau hapus ucapan yang tidak diinginkan pada daftar di bawah.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+            <button 
+              type="button" 
+              id="copyOverlayBtn"
+              class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition flex items-center justify-center gap-1.5 active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+              </svg>
+              <span>Salin Link Overlay</span>
+            </button>
+            <a 
+              href="?mode=overlay" 
+              target="_blank"
+              class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs transition active:scale-95"
+              title="Pratinjau Overlay"
+            >
+              Buka ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Daftar Ucapan Section -->
+      <section class="pt-1">
+        <div class="flex items-center justify-between mb-4 px-1">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-800">Ucapan Masuk</h2>
+            <span id="totalBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-brand-100 text-brand-700">
+              0
+            </span>
+          </div>
+          <button 
+            type="button" 
+            id="refreshBtn"
+            class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 py-1 px-2.5 rounded-lg hover:bg-brand-50 active:scale-95 transition"
+          >
+            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>Segarkan</span>
+          </button>
+        </div>
+
+        <!-- Container List Ucapan -->
+        <div id="ucapanList" class="space-y-3.5">
+          <!-- Skeleton Loading State -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-card animate-pulse space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-slate-200"></div>
+              <div class="space-y-1.5 flex-1">
+                <div class="h-3.5 bg-slate-200 rounded w-1/3"></div>
+                <div class="h-2.5 bg-slate-100 rounded w-1/4"></div>
+              </div>
+            </div>
+            <div class="space-y-2 pt-1">
+              <div class="h-3 bg-slate-100 rounded w-full"></div>
+              <div class="h-3 bg-slate-100 rounded w-4/5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODE OVERLAY OBS / VMIX (?mode=overlay) ==================== -->
+  <div id="overlayView" class="hidden fixed inset-0 pointer-events-none flex items-end justify-start p-6 sm:p-10">
+    <div id="overlayCardContainer" class="w-full max-w-xl">
+      <!-- Kartu ucapan dinamis akan dirender di sini -->
+    </div>
+  </div>
+
+  <!-- ==================== MODAL LOGIN ADMIN ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-sm p-6 space-y-4 animate-card">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">🔐</span>
+          <h3 class="text-base font-bold text-slate-800">Login Admin</h3>
+        </div>
+        <button type="button" id="closeAdminModal" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Masukkan password admin untuk mengelola ucapan masuk (hapus spam) dan mengakses pengaturan overlay OBS/vMix.
+      </p>
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <input 
+            type="password" 
+            id="adminPasswordInput" 
+            required
+            placeholder="Masukkan password admin..."
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition"
+          />
+          <p id="adminLoginError" class="hidden mt-1.5 text-xs font-medium text-rose-500">
+            Password salah. Silakan coba lagi.
+          </p>
+        </div>
+        <button 
+          type="submit" 
+          id="adminLoginSubmitBtn"
+          class="w-full py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-lg shadow-brand-600/20 transition active:scale-95"
+        >
+          Masuk sebagai Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Toast Notification (Pengganti alert()) -->
+  <div 
+    id="toast" 
+    role="alert"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border text-sm font-medium transition-all duration-300 opacity-0 translate-y-6 pointer-events-none w-[90%] max-w-sm"
+  >
+    <span id="toastIcon" class="text-lg"></span>
+    <span id="toastMessage" class="flex-1 leading-snug"></span>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI WEB APP URL GOOGLE APPS SCRIPT
+     * =========================================================================
+     */
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxOHKClT5Edbepune_BMwSX1B_iVAO4nkCM1_IKQq4Ys6tawRCDdY4W7-1h6s2xwsEq/exec';
+
+    // Cek apakah halaman dibuka dalam mode Overlay OBS / vMix (?mode=overlay)
+    const urlParams = new URLSearchParams(window.location.search);
+    const isOverlayMode = urlParams.get('mode') === 'overlay';
+    // Durasi tampil per kartu dalam milidetik (default 8 detik, bisa diubah via ?duration=10)
+    const slideDuration = (parseInt(urlParams.get('duration'), 10) || 8) * 1000;
+
+    // Elemen DOM
+    const appBody = document.getElementById('appBody');
+    const normalView = document.getElementById('normalView');
+    const overlayView = document.getElementById('overlayView');
+    const overlayCardContainer = document.getElementById('overlayCardContainer');
+
+    const form = document.getElementById('ucapanForm');
+    const namaInput = document.getElementById('nama');
+    const hubunganInput = document.getElementById('hubungan');
+    const namaWisudawanInput = document.getElementById('namaWisudawan');
+    const ucapanInput = document.getElementById('ucapan');
+    const charCount = document.getElementById('charCount');
+    const namaError = document.getElementById('namaError');
+    const hubunganError = document.getElementById('hubunganError');
+    const namaWisudawanError = document.getElementById('namaWisudawanError');
+    const ucapanError = document.getElementById('ucapanError');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnIcon = document.getElementById('btnIcon');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const ucapanListContainer = document.getElementById('ucapanList');
+    const totalBadge = document.getElementById('totalBadge');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    const copyOverlayBtn = document.getElementById('copyOverlayBtn');
+
+    // Elemen DOM Admin
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const adminBtnIcon = document.getElementById('adminBtnIcon');
+    const adminBtnLabel = document.getElementById('adminBtnLabel');
+    const adminPanel = document.getElementById('adminPanel');
+    const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+    const adminModal = document.getElementById('adminModal');
+    const closeAdminModal = document.getElementById('closeAdminModal');
+    const adminLoginForm = document.getElementById('adminLoginForm');
+    const adminPasswordInput = document.getElementById('adminPasswordInput');
+    const adminLoginError = document.getElementById('adminLoginError');
+    const adminLoginSubmitBtn = document.getElementById('adminLoginSubmitBtn');
+
+    // State Admin & Cache Data Ucapan
+    let adminPassword = sessionStorage.getItem('ucapan_admin_pass') || '';
+    let isAdminLoggedIn = Boolean(adminPassword);
+    let cachedUcapanData = [];
+
+    // Update penghitung karakter secara real-time
+    if (ucapanInput) {
+      ucapanInput.addEventListener('input', () => {
+        const length = ucapanInput.value.length;
+        if (charCount) charCount.textContent = `${length} / 300`;
+        if (length > 0 && ucapanError) ucapanError.classList.add('hidden');
+      });
+    }
+
+    if (namaInput) {
+      namaInput.addEventListener('input', () => {
+        if (namaInput.value.trim().length > 0 && namaError) namaError.classList.add('hidden');
+      });
+    }
+
+    if (hubunganInput) {
+      hubunganInput.addEventListener('change', () => {
+        if (hubunganInput.value && hubunganError) hubunganError.classList.add('hidden');
+      });
+    }
+
+    if (namaWisudawanInput) {
+      namaWisudawanInput.addEventListener('input', () => {
+        if (namaWisudawanInput.value.trim().length > 0 && namaWisudawanError) {
+          namaWisudawanError.classList.add('hidden');
+        }
+      });
+    }
+
+    // Menampilkan notifikasi Toast
+    let toastTimeout;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastMessage = document.getElementById('toastMessage');
+      if (!toast || !toastIcon || !toastMessage) return;
+
+      clearTimeout(toastTimeout);
+
+      if (type === 'success') {
+        toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-medium transition-all duration-300 opacity-100 translate-y-0 pointer-events-none w-[90%] max-w-sm';
+        toastIcon.textContent = '✅';
+      } else {
+        toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm font-medium transition-all duration-300 opacity-100 translate-y-0 pointer-events-none w-[90%] max-w-sm';
+        toastIcon.textContent = '⚠️';
+      }
+
+      toastMessage.textContent = message;
+
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-6');
+      }, 3800);
+    }
+
+    // Mengatur status loading tombol kirim
+    function setSubmitting(isLoading) {
+      submitBtn.disabled = isLoading;
+      if (isLoading) {
+        btnText.textContent = 'Mengirim...';
+        btnIcon.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+      } else {
+        btnText.textContent = 'Kirim Ucapan';
+        btnIcon.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+      }
+    }
+
+    // Membuat inisial nama dan warna avatar konsisten
+    function getAvatarProps(name) {
+      const colors = [
+        'bg-indigo-100 text-indigo-700',
+        'bg-emerald-100 text-emerald-700',
+        'bg-amber-100 text-amber-700',
+        'bg-rose-100 text-rose-700',
+        'bg-sky-100 text-sky-700',
+        'bg-purple-100 text-purple-700'
+      ];
+      const cleanName = name.trim();
+      const parts = cleanName.split(' ');
+      const initials = parts.length > 1 
+        ? (parts[0][0] + parts[1][0]).toUpperCase() 
+        : cleanName.slice(0, 2).toUpperCase();
+      
+      let hash = 0;
+      for (let i = 0; i < cleanName.length; i++) {
+        hash = cleanName.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const colorClass = colors[Math.abs(hash) % colors.length];
+      return { initials, colorClass };
+    }
+
+    // Sanitasi teks mencegah XSS
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Render daftar kartu ucapan ke layar
+    function renderUcapanList(data) {
+      cachedUcapanData = data || [];
+      totalBadge.textContent = cachedUcapanData.length;
+
+      if (cachedUcapanData.length === 0) {
+        ucapanListContainer.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-card">
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3 text-xl">
+              💌
+            </div>
+            <h3 class="text-sm font-bold text-slate-800">Belum ada ucapan</h3>
+            <p class="text-xs text-slate-500 mt-1">Jadilah yang pertama mengirimkan doa & ucapan terbaik!</p>
+          </div>
+        `;
+        return;
+      }
+
+      ucapanListContainer.innerHTML = cachedUcapanData.map((item, index) => {
+        const { initials, colorClass } = getAvatarProps(item.nama);
+        const details = [item.hubungan, item.namaWisudawan ? `Wisudawan: ${item.namaWisudawan}` : '']
+          .filter(Boolean)
+          .join(' · ');
+        const deleteButtonHtml = isAdminLoggedIn && item.rowIndex
+          ? `<button 
+               type="button" 
+               onclick="deleteUcapan(${item.rowIndex}, this)"
+               class="ml-2 p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition active:scale-90 shrink-0"
+               title="Hapus ucapan ini"
+             >
+               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+               </svg>
+             </button>`
+          : '';
+
+        return `
+          <article class="bg-white rounded-2xl p-5 border border-slate-100 shadow-card animate-card" style="animation-delay: ${Math.min(index * 50, 300)}ms">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-full ${colorClass} flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                ${escapeHTML(initials)}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-slate-800 text-sm truncate">${escapeHTML(item.nama)}</h3>
+                  <div class="flex items-center shrink-0">
+                    <time class="text-[11px] text-slate-400">${escapeHTML(item.timestamp || 'Baru saja')}</time>
+                    ${deleteButtonHtml}
+                  </div>
+                </div>
+                ${details ? `<p class="mt-0.5 text-xs text-slate-500">${escapeHTML(details)}</p>` : ''}
+                <p class="mt-1.5 text-sm text-slate-600 leading-relaxed whitespace-pre-line break-words">${escapeHTML(item.ucapan)}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== LOGIKA LOGIN & MANAJEMEN ADMIN ====================
+    function updateAdminUI() {
+      if (isAdminLoggedIn) {
+        adminBtnIcon.textContent = '🔓';
+        adminBtnLabel.textContent = 'Admin Aktif';
+        adminPanel.classList.remove('hidden');
+      } else {
+        adminBtnIcon.textContent = '🔒';
+        adminBtnLabel.textContent = 'Admin';
+        adminPanel.classList.add('hidden');
+      }
+      // Render ulang list untuk memunculkan/menyembunyikan tombol hapus
+      if (cachedUcapanData.length > 0) {
+        renderUcapanList(cachedUcapanData);
+      }
+    }
+
+    adminToggleBtn.addEventListener('click', () => {
+      if (isAdminLoggedIn) {
+        adminPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        adminLoginError.classList.add('hidden');
+        adminPasswordInput.value = '';
+        adminModal.classList.remove('hidden');
+        setTimeout(() => adminPasswordInput.focus(), 100);
+      }
+    });
+
+    closeAdminModal.addEventListener('click', () => {
+      adminModal.classList.add('hidden');
+    });
+
+    adminModal.addEventListener('click', (e) => {
+      if (e.target === adminModal) {
+        adminModal.classList.add('hidden');
+      }
+    });
+
+    adminLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = adminPasswordInput.value.trim();
+      if (!password) return;
+
+      adminLoginSubmitBtn.disabled = true;
+      adminLoginSubmitBtn.textContent = 'Memeriksa...';
+      adminLoginError.classList.add('hidden');
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', password })
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          adminPassword = password;
+          isAdminLoggedIn = true;
+          sessionStorage.setItem('ucapan_admin_pass', password);
+          adminModal.classList.add('hidden');
+          updateAdminUI();
+          showToast('Berhasil masuk sebagai Admin!', 'success');
+        } else {
+          adminLoginError.textContent = result.message || 'Password salah!';
+          adminLoginError.classList.remove('hidden');
+        }
+      } catch (err) {
+        adminLoginError.textContent = 'Gagal terhubung ke server. Pastikan Code.gs sudah di-deploy ulang.';
+        adminLoginError.classList.remove('hidden');
+      } finally {
+        adminLoginSubmitBtn.disabled = false;
+        adminLoginSubmitBtn.textContent = 'Masuk sebagai Admin';
+      }
+    });
+
+    logoutAdminBtn.addEventListener('click', () => {
+      adminPassword = '';
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem('ucapan_admin_pass');
+      updateAdminUI();
+      showToast('Anda telah keluar dari mode Admin.', 'success');
+    });
+
+    // Fungsi Hapus Ucapan (Dipanggil dari tombol sampah pada kartu ucapan)
+    window.deleteUcapan = async function(rowIndex, btnElement) {
+      if (!isAdminLoggedIn || !rowIndex) return;
+
+      btnElement.disabled = true;
+      btnElement.classList.add('opacity-40');
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete',
+            password: adminPassword,
+            rowIndex: rowIndex
+          })
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          showToast('Ucapan berhasil dihapus.', 'success');
+          await fetchUcapan();
+        } else {
+          showToast(result.message || 'Gagal menghapus ucapan.', 'error');
+          btnElement.disabled = false;
+          btnElement.classList.remove('opacity-40');
+        }
+      } catch (err) {
+        showToast('Terjadi kesalahan saat menghapus data.', 'error');
+        btnElement.disabled = false;
+        btnElement.classList.remove('opacity-40');
+      }
+    };
+
+    // Mengambil data ucapan dari Google Spreadsheet
+    async function fetchUcapan() {
+      if (!SCRIPT_URL) return;
+
+      refreshIcon.classList.add('animate-spin');
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          renderUcapanList(result.data);
+        } else {
+          showToast(result.message || 'Gagal memuat ucapan', 'error');
+        }
+      } catch (error) {
+        console.error('Error fetching ucapan:', error);
+        ucapanListContainer.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-rose-100 text-xs text-slate-500">
+            Gagal terhubung ke server. Pastikan izin akses Apps Script sudah diatur ke "Anyone".
+          </div>
+        `;
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    // Event Submit Form
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nama = namaInput.value.trim();
+      const hubungan = hubunganInput.value;
+      const namaWisudawan = namaWisudawanInput.value.trim();
+      const ucapan = ucapanInput.value.trim();
+
+      // Validasi client-side
+      let isValid = true;
+      if (!nama) {
+        namaError.classList.remove('hidden');
+        isValid = false;
+      }
+      if (!hubungan) {
+        hubunganError.classList.remove('hidden');
+        isValid = false;
+      }
+      if (!namaWisudawan) {
+        namaWisudawanError.classList.remove('hidden');
+        isValid = false;
+      }
+      if (!ucapan) {
+        ucapanError.classList.remove('hidden');
+        isValid = false;
+      }
+      if (!isValid) return;
+
+      setSubmitting(true);
+
+      try {
+        // Menggunakan text/plain agar terhindar dari CORS preflight (OPTIONS) di Google Apps Script
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8',
+          },
+          body: JSON.stringify({ nama, hubungan, namaWisudawan, ucapan })
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          showToast('Terima kasih! Ucapan Anda berhasil terkirim.', 'success');
+          form.reset();
+          charCount.textContent = '0 / 300';
+          // Muat ulang daftar ucapan dari spreadsheet
+          await fetchUcapan();
+        } else {
+          showToast(result.message || 'Gagal mengirim ucapan.', 'error');
+        }
+      } catch (error) {
+        console.error('Error submitting form:', error);
+        showToast('Terjadi kesalahan jaringan. Silakan coba lagi.', 'error');
+      } finally {
+        setSubmitting(false);
+      }
+    });
+
+    // Salin URL Overlay OBS / vMix ke Clipboard (aman untuk iFrame)
+    copyOverlayBtn.addEventListener('click', () => {
+      const baseUrl = window.location.href.split('?')[0];
+      const overlayUrl = `${baseUrl}?mode=overlay`;
+
+      const tempInput = document.createElement('input');
+      tempInput.value = overlayUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Tautan Overlay OBS/vMix berhasil disalin!', 'success');
+    });
+
+    // ==================== LOGIKA OVERLAY OBS & VMIX ====================
+    let overlayData = [];
+    let currentOverlayIndex = 0;
+
+    async function syncOverlayData() {
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const result = await response.json();
+        if (result.status === 'success' && Array.isArray(result.data)) {
+          // Jika ada ucapan baru masuk, langsung tampilkan yang terbaru
+          if (overlayData.length > 0 && result.data.length > overlayData.length) {
+            currentOverlayIndex = 0;
+          }
+          overlayData = result.data;
+        }
+      } catch (err) {
+        console.error('Overlay sync error:', err);
+      }
+    }
+
+    function showNextOverlayCard() {
+      if (!overlayData || overlayData.length === 0) {
+        overlayCardContainer.innerHTML = '';
+        return;
+      }
+
+      if (currentOverlayIndex >= overlayData.length) {
+        currentOverlayIndex = 0;
+      }
+
+      const item = overlayData[currentOverlayIndex];
+      const { initials } = getAvatarProps(item.nama);
+      const details = [item.hubungan, item.namaWisudawan ? `Wisudawan: ${item.namaWisudawan}` : '']
+        .filter(Boolean)
+        .join(' · ');
+
+      // Render kartu ucapan bergaya Broadcast Lower-Third modern
+      overlayCardContainer.innerHTML = `
+        <div id="activeOverlayCard" class="overlay-enter relative overflow-hidden rounded-3xl bg-slate-900/90 backdrop-blur-xl border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.45)] p-5 sm:p-6 text-white">
+          <!-- Garis Aksen Gradien di Kiri -->
+          <div class="absolute left-0 top-0 bottom-0 w-2 bg-gradient-to-b from-indigo-400 via-brand-500 to-purple-500"></div>
+          
+          <div class="flex items-start gap-4 pl-2">
+            <!-- Avatar Inisial -->
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-base text-white shadow-lg shrink-0 border border-white/20">
+              ${escapeHTML(initials)}
+            </div>
+
+            <!-- Konten Nama & Ucapan -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-indigo-300">
+                  <span>✨</span> Ucapan Selamat
+                </span>
+                <span class="text-xs text-slate-400 font-medium">
+                  ${escapeHTML(item.timestamp || '')}
+                </span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight truncate mt-0.5">
+                ${escapeHTML(item.nama)}
+              </h3>
+              ${details ? `<p class="mt-0.5 text-xs text-indigo-200">${escapeHTML(details)}</p>` : ''}
+              <p class="mt-1.5 text-sm sm:text-base text-slate-100 leading-relaxed font-normal break-words">
+                "${escapeHTML(item.ucapan)}"
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Animasi keluar sebelum berganti ke ucapan berikutnya
+      setTimeout(() => {
+        const cardEl = document.getElementById('activeOverlayCard');
+        if (cardEl) {
+          cardEl.classList.remove('overlay-enter');
+          cardEl.classList.add('overlay-exit');
+        }
+      }, slideDuration - 500);
+
+      currentOverlayIndex++;
+    }
+
+    async function initOverlayMode() {
+      // Ubah background menjadi transparan penuh untuk OBS / vMix Browser Source
+      document.documentElement.style.backgroundColor = 'transparent';
+      appBody.className = 'bg-transparent antialiased overflow-hidden';
+      normalView.classList.add('hidden');
+      overlayView.classList.remove('hidden');
+
+      await syncOverlayData();
+      showNextOverlayCard();
+
+      // Rotasi kartu ucapan otomatis
+      setInterval(showNextOverlayCard, slideDuration);
+      // Cek data baru dari Spreadsheet setiap 15 detik
+      setInterval(syncOverlayData, 15000);
+    }
+
+    // Tombol segarkan manual
+    refreshBtn.addEventListener('click', fetchUcapan);
+
+    // Inisialisasi saat halaman dibuka
+    document.addEventListener('DOMContentLoaded', () => {
+      if (isOverlayMode) {
+        initOverlayMode();
+      } else {
+        updateAdminUI();
+        fetchUcapan();
+      }
+    });
+  </script>
+</body>
+</html>
