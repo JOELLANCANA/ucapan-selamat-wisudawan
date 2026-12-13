@@ -88,6 +88,68 @@
       animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    .marquee-active {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      flex-direction: column;
+      animation: marqueeUp var(--marquee-duration) linear infinite;
+      will-change: transform;
+    }
+
+    .marquee-group {
+      flex: none;
+    }
+
+    .banner-slide {
+      opacity: 0;
+      transform: scale(1.025);
+      transition: opacity 800ms ease, transform 6s ease;
+    }
+
+    .banner-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .marquee-active:hover .marquee-track,
+    .marquee-active:focus-within .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeUp {
+      to {
+        transform: translate3d(0, var(--marquee-distance), 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-active {
+        height: auto !important;
+        overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .marquee-track {
+        animation: none;
+        will-change: auto;
+      }
+
+      .marquee-group[aria-hidden="true"] {
+        display: none;
+      }
+
+      .banner-slide {
+        transition: none;
+        transform: none;
+      }
+    }
+
     /* Animasi Kartu Overlay OBS / vMix */
     @keyframes overlayIn {
       0% {
@@ -154,6 +216,9 @@
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
           Kirim Ucapan Selamat
         </h1>
+        <p id="campusNameDisplay"
+          class="hidden mt-3 mx-auto w-fit max-w-full rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md">
+        </p>
         <p class="mt-2 text-emerald-50 text-sm sm:text-base leading-relaxed max-w-md mx-auto">
           Tuliskan doa dan ucapan terbaik Anda. Pesan Anda akan langsung tersimpan dan tampil di dinding ucapan maupun
           layar acara.
@@ -163,6 +228,23 @@
 
     <!-- Main Container -->
     <main class="flex-1 w-full max-w-lg mx-auto px-4 -mt-16 pb-16 relative z-20 space-y-6">
+
+      <section id="bannerSlider" class="hidden -mt-2" aria-label="Banner acara">
+        <div class="relative aspect-[16/7] overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 to-blue-900 shadow-soft"
+          role="region" aria-roledescription="carousel" aria-label="Galeri banner">
+          <div id="bannerSlides" class="absolute inset-0"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-slate-950/10 pointer-events-none"></div>
+          <button type="button" id="bannerPreviousBtn" aria-label="Banner sebelumnya"
+            class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/35 hover:bg-slate-950/55 text-white text-2xl leading-none backdrop-blur-sm transition">
+            ‹
+          </button>
+          <button type="button" id="bannerNextBtn" aria-label="Banner berikutnya"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-slate-950/35 hover:bg-slate-950/55 text-white text-2xl leading-none backdrop-blur-sm transition">
+            ›
+          </button>
+          <div id="bannerIndicators" class="absolute bottom-3 left-0 right-0 z-10 flex justify-center gap-1.5"></div>
+        </div>
+      </section>
 
       <!-- Form Card -->
       <section class="bg-white rounded-3xl shadow-soft border border-slate-100 p-6 sm:p-7">
@@ -265,6 +347,41 @@
           </button>
         </div>
 
+        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+          <div>
+            <label for="campusNameInput" class="block text-xs font-bold text-teal-700 uppercase tracking-wider">
+              Nama Kampus
+            </label>
+            <p class="mt-1 text-xs text-slate-500">Nama ini akan tampil di halaman utama dan overlay ucapan.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="campusNameInput" type="text" maxlength="100" placeholder="Contoh: Universitas Indonesia"
+              class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition" />
+            <button type="button" id="saveCampusNameBtn"
+              class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white text-xs font-semibold shadow-md shadow-emerald-700/15 transition active:scale-95 disabled:opacity-60 disabled:pointer-events-none">
+              Simpan Nama Kampus
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+          <div>
+            <label for="bannerFilesInput" class="block text-xs font-bold text-teal-700 uppercase tracking-wider">
+              Banner JPG
+            </label>
+            <p class="mt-1 text-xs text-slate-500">Pilih beberapa JPG sekaligus (maks. 5 MB/gambar; rasio 16:7 disarankan). Banner dapat diakses publik melalui link.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="bannerFilesInput" type="file" accept=".jpg,.jpeg,image/jpeg" multiple
+              class="min-w-0 flex-1 text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100" />
+            <button type="button" id="uploadBannerBtn"
+              class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-blue-600 hover:from-emerald-700 hover:to-blue-700 text-white text-xs font-semibold shadow-md shadow-emerald-700/15 transition active:scale-95 disabled:opacity-60 disabled:pointer-events-none">
+              Upload Banner
+            </button>
+          </div>
+          <div id="bannerAdminList" class="space-y-2"></div>
+        </div>
+
         <div
           class="pt-1 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div class="space-y-0.5">
@@ -315,19 +432,21 @@
         </div>
 
         <!-- Container List Ucapan -->
-        <div id="ucapanList" class="space-y-3.5">
-          <!-- Skeleton Loading State -->
-          <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-card animate-pulse space-y-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-slate-200"></div>
-              <div class="space-y-1.5 flex-1">
-                <div class="h-3.5 bg-slate-200 rounded w-1/3"></div>
-                <div class="h-2.5 bg-slate-100 rounded w-1/4"></div>
+        <div id="ucapanMarquee">
+          <div id="ucapanList" class="space-y-3.5">
+            <!-- Skeleton Loading State -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-card animate-pulse space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-slate-200"></div>
+                <div class="space-y-1.5 flex-1">
+                  <div class="h-3.5 bg-slate-200 rounded w-1/3"></div>
+                  <div class="h-2.5 bg-slate-100 rounded w-1/4"></div>
+                </div>
               </div>
-            </div>
-            <div class="space-y-2 pt-1">
-              <div class="h-3 bg-slate-100 rounded w-full"></div>
-              <div class="h-3 bg-slate-100 rounded w-4/5"></div>
+              <div class="space-y-2 pt-1">
+                <div class="h-3 bg-slate-100 rounded w-full"></div>
+                <div class="h-3 bg-slate-100 rounded w-4/5"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -420,10 +539,22 @@
     const btnIcon = document.getElementById('btnIcon');
     const btnSpinner = document.getElementById('btnSpinner');
     const ucapanListContainer = document.getElementById('ucapanList');
+    const ucapanMarquee = document.getElementById('ucapanMarquee');
     const totalBadge = document.getElementById('totalBadge');
     const refreshBtn = document.getElementById('refreshBtn');
     const refreshIcon = document.getElementById('refreshIcon');
     const copyOverlayBtn = document.getElementById('copyOverlayBtn');
+    const campusNameDisplay = document.getElementById('campusNameDisplay');
+    const campusNameInput = document.getElementById('campusNameInput');
+    const saveCampusNameBtn = document.getElementById('saveCampusNameBtn');
+    const bannerFilesInput = document.getElementById('bannerFilesInput');
+    const uploadBannerBtn = document.getElementById('uploadBannerBtn');
+    const bannerAdminList = document.getElementById('bannerAdminList');
+    const bannerSlider = document.getElementById('bannerSlider');
+    const bannerSlides = document.getElementById('bannerSlides');
+    const bannerIndicators = document.getElementById('bannerIndicators');
+    const bannerPreviousBtn = document.getElementById('bannerPreviousBtn');
+    const bannerNextBtn = document.getElementById('bannerNextBtn');
 
     // Elemen DOM Admin
     const adminToggleBtn = document.getElementById('adminToggleBtn');
@@ -442,6 +573,19 @@
     let adminPassword = sessionStorage.getItem('ucapan_admin_pass') || '';
     let isAdminLoggedIn = Boolean(adminPassword);
     let cachedUcapanData = [];
+    let campusName = '';
+    let bannerItems = [];
+    let currentBannerIndex = 0;
+    let bannerAutoplayTimer = null;
+
+    function updateCampusName(name) {
+      campusName = String(name || '').trim();
+      campusNameDisplay.textContent = campusName;
+      campusNameDisplay.classList.toggle('hidden', !campusName);
+      if (document.activeElement !== campusNameInput) {
+        campusNameInput.value = campusName;
+      }
+    }
 
     // Update penghitung karakter secara real-time
     if (ucapanInput) {
@@ -545,10 +689,146 @@
       return div.innerHTML;
     }
 
+    function showBannerSlide(index) {
+      if (bannerItems.length === 0) return;
+
+      currentBannerIndex = (index + bannerItems.length) % bannerItems.length;
+      bannerSlides.querySelectorAll('.banner-slide').forEach((slide, slideIndex) => {
+        slide.classList.toggle('is-active', slideIndex === currentBannerIndex);
+        slide.setAttribute('aria-hidden', slideIndex === currentBannerIndex ? 'false' : 'true');
+      });
+      bannerIndicators.querySelectorAll('button').forEach((indicator, slideIndex) => {
+        indicator.classList.toggle('w-6', slideIndex === currentBannerIndex);
+        indicator.classList.toggle('w-2', slideIndex !== currentBannerIndex);
+        indicator.setAttribute('aria-current', slideIndex === currentBannerIndex ? 'true' : 'false');
+      });
+    }
+
+    function startBannerAutoplay() {
+      if (bannerItems.length < 2
+        || bannerAutoplayTimer
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      bannerAutoplayTimer = window.setInterval(() => {
+        showBannerSlide(currentBannerIndex + 1);
+      }, 6000);
+    }
+
+    function stopBannerAutoplay() {
+      if (bannerAutoplayTimer) {
+        window.clearInterval(bannerAutoplayTimer);
+        bannerAutoplayTimer = null;
+      }
+    }
+
+    function renderBannerAdminList() {
+      if (bannerItems.length === 0) {
+        bannerAdminList.innerHTML = '<p class="text-xs text-slate-400">Belum ada banner yang diunggah.</p>';
+        return;
+      }
+
+      bannerAdminList.innerHTML = bannerItems.map((banner, index) => `
+        <div class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-2">
+          <img src="${escapeHTML(banner.url)}" alt="" class="h-10 w-16 rounded-lg object-cover bg-slate-200" />
+          <span class="flex-1 text-xs font-medium text-slate-600">Banner ${index + 1}</span>
+          <button type="button" data-banner-delete="${escapeHTML(banner.id)}"
+            class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+            Hapus
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateBannerData(banners) {
+      stopBannerAutoplay();
+      bannerItems = Array.isArray(banners)
+        ? banners.filter(item => item && item.id && item.url)
+        : [];
+      currentBannerIndex = 0;
+      renderBannerAdminList();
+
+      if (bannerItems.length === 0) {
+        bannerSlider.classList.add('hidden');
+        bannerSlides.innerHTML = '';
+        bannerIndicators.innerHTML = '';
+        bannerPreviousBtn.classList.add('hidden');
+        bannerNextBtn.classList.add('hidden');
+        return;
+      }
+
+      bannerSlides.innerHTML = bannerItems.map((banner, index) => `
+        <img src="${escapeHTML(banner.url)}" alt="Banner acara ${index + 1}"
+          aria-hidden="${index === 0 ? 'false' : 'true'}"
+          class="banner-slide absolute inset-0 h-full w-full object-cover ${index === 0 ? 'is-active' : ''}" />
+      `).join('');
+      bannerIndicators.innerHTML = bannerItems.map((_, index) => `
+        <button type="button" data-banner-index="${index}" aria-label="Tampilkan banner ${index + 1}"
+          aria-current="${index === 0 ? 'true' : 'false'}"
+          class="h-2 ${index === 0 ? 'w-6' : 'w-2'} rounded-full bg-white/90 shadow transition-all duration-300">
+        </button>
+      `).join('');
+      bannerSlider.classList.toggle('hidden', bannerItems.length === 0);
+      bannerPreviousBtn.classList.toggle('hidden', bannerItems.length < 2);
+      bannerNextBtn.classList.toggle('hidden', bannerItems.length < 2);
+      startBannerAutoplay();
+    }
+
+    bannerPreviousBtn.addEventListener('click', () => {
+      showBannerSlide(currentBannerIndex - 1);
+    });
+    bannerNextBtn.addEventListener('click', () => {
+      showBannerSlide(currentBannerIndex + 1);
+    });
+    bannerIndicators.addEventListener('click', event => {
+      const indicator = event.target.closest('button[data-banner-index]');
+      if (indicator) {
+        showBannerSlide(Number(indicator.dataset.bannerIndex));
+      }
+    });
+    bannerSlider.addEventListener('mouseenter', stopBannerAutoplay);
+    bannerSlider.addEventListener('mouseleave', startBannerAutoplay);
+    bannerSlider.addEventListener('focusin', stopBannerAutoplay);
+    bannerSlider.addEventListener('focusout', () => {
+      window.setTimeout(() => {
+        if (!bannerSlider.contains(document.activeElement)) {
+          startBannerAutoplay();
+        }
+      }, 0);
+    });
+    bannerAdminList.addEventListener('click', event => {
+      const button = event.target.closest('button[data-banner-delete]');
+      if (button) {
+        deleteBannerImage(button.dataset.bannerDelete, button);
+      }
+    });
+
+    function configureUcapanMarquee() {
+      const firstGroup = ucapanListContainer.firstElementChild;
+      if (!firstGroup || !ucapanMarquee.classList.contains('marquee-active')) return;
+
+      requestAnimationFrame(() => {
+        if (!firstGroup.isConnected || firstGroup.parentElement !== ucapanListContainer) return;
+
+        const cycleHeight = firstGroup.offsetHeight;
+        ucapanListContainer.style.setProperty('--marquee-distance', `-${cycleHeight}px`);
+        ucapanListContainer.style.setProperty('--marquee-duration', `${Math.max(12, cycleHeight / 25)}s`);
+        ucapanMarquee.style.height = `${Math.min(cycleHeight, 448)}px`;
+      });
+    }
+
+    window.addEventListener('resize', configureUcapanMarquee);
+
     // Render daftar kartu ucapan ke layar
     function renderUcapanList(data) {
       cachedUcapanData = data || [];
       totalBadge.textContent = cachedUcapanData.length;
+      ucapanMarquee.classList.remove('marquee-active');
+      ucapanMarquee.style.height = '';
+      ucapanListContainer.className = 'space-y-3.5';
+      ucapanListContainer.style.removeProperty('--marquee-distance');
+      ucapanListContainer.style.removeProperty('--marquee-duration');
 
       if (cachedUcapanData.length === 0) {
         ucapanListContainer.innerHTML = `
@@ -563,7 +843,7 @@
         return;
       }
 
-      ucapanListContainer.innerHTML = cachedUcapanData.map((item, index) => {
+      const cardsHTML = cachedUcapanData.map((item, index) => {
         const { initials, colorClass } = getAvatarProps(item.nama);
         const details = [item.hubungan, item.namaWisudawan ? `Wisudawan: ${item.namaWisudawan}` : '']
           .filter(Boolean)
@@ -602,6 +882,19 @@
           </article>
         `;
       }).join('');
+
+      if (cachedUcapanData.length < 2) {
+        ucapanListContainer.innerHTML = cardsHTML;
+        return;
+      }
+
+      ucapanListContainer.className = 'marquee-track';
+      ucapanListContainer.innerHTML = `
+        <div class="marquee-group space-y-3.5">${cardsHTML}</div>
+        <div class="marquee-group space-y-3.5" aria-hidden="true" inert>${cardsHTML}</div>
+      `;
+      ucapanMarquee.classList.add('marquee-active');
+      configureUcapanMarquee();
     }
 
     // ==================== LOGIKA LOGIN & MANAJEMEN ADMIN ====================
@@ -737,6 +1030,8 @@
         const result = await response.json();
 
         if (result.status === 'success') {
+          updateCampusName(result.settings && result.settings.campusName);
+          updateBannerData(result.settings && result.settings.banners);
           renderUcapanList(result.data);
         } else {
           showToast(result.message || 'Gagal memuat ucapan', 'error');
@@ -752,6 +1047,168 @@
         refreshIcon.classList.remove('animate-spin');
       }
     }
+
+    saveCampusNameBtn.addEventListener('click', async () => {
+      if (!isAdminLoggedIn) {
+        showToast('Silakan masuk sebagai Admin untuk mengubah nama kampus.', 'error');
+        return;
+      }
+
+      const newCampusName = campusNameInput.value.trim();
+      if (newCampusName.length > 100) {
+        showToast('Nama kampus maksimal 100 karakter.', 'error');
+        return;
+      }
+
+      saveCampusNameBtn.disabled = true;
+      saveCampusNameBtn.textContent = 'Menyimpan...';
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveSettings',
+            password: adminPassword,
+            campusName: newCampusName
+          })
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          updateCampusName(result.data.campusName);
+          showToast('Nama kampus berhasil disimpan.', 'success');
+        } else {
+          showToast(result.message || 'Gagal menyimpan nama kampus.', 'error');
+        }
+      } catch (error) {
+        console.error('Error saving campus name:', error);
+        showToast('Terjadi kesalahan jaringan saat menyimpan nama kampus.', 'error');
+      } finally {
+        saveCampusNameBtn.disabled = false;
+        saveCampusNameBtn.textContent = 'Simpan Nama Kampus';
+      }
+    });
+
+    function readJpegAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result !== 'string') {
+            reject(new Error(`Gagal membaca file ${file.name}.`));
+            return;
+          }
+
+          const separator = reader.result.indexOf(',');
+          if (separator < 0) {
+            reject(new Error(`Format file ${file.name} tidak valid.`));
+            return;
+          }
+          resolve(reader.result.slice(separator + 1));
+        };
+        reader.onerror = () => reject(reader.error || new Error(`Gagal membaca file ${file.name}.`));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    uploadBannerBtn.addEventListener('click', async () => {
+      if (!isAdminLoggedIn) {
+        showToast('Silakan masuk sebagai Admin untuk mengunggah banner.', 'error');
+        return;
+      }
+
+      const files = Array.from(bannerFilesInput.files || []);
+      if (files.length === 0) {
+        showToast('Pilih minimal satu file JPG terlebih dahulu.', 'error');
+        return;
+      }
+
+      const invalidFile = files.find(file => !/\.jpe?g$/i.test(file.name)
+        || (file.type && file.type.toLowerCase() !== 'image/jpeg'));
+      if (invalidFile) {
+        showToast(`${invalidFile.name} bukan file JPG.`, 'error');
+        return;
+      }
+
+      const oversizedFile = files.find(file => file.size > 5 * 1024 * 1024);
+      if (oversizedFile) {
+        showToast(`${oversizedFile.name} melebihi batas 5 MB.`, 'error');
+        return;
+      }
+
+      uploadBannerBtn.disabled = true;
+      let uploadedCount = 0;
+      try {
+        for (let index = 0; index < files.length; index++) {
+          const file = files[index];
+          uploadBannerBtn.textContent = `Mengunggah ${index + 1}/${files.length}...`;
+          const imageBase64 = await readJpegAsBase64(file);
+          const response = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadBanner',
+              password: adminPassword,
+              imageBase64: imageBase64
+            })
+          });
+          const result = await response.json();
+
+          if (result.status !== 'success') {
+            throw new Error(result.message || `Gagal mengunggah ${file.name}.`);
+          }
+
+          updateBannerData(result.data.banners);
+          uploadedCount++;
+        }
+
+        showToast(`${uploadedCount} banner berhasil diunggah.`, 'success');
+      } catch (error) {
+        console.error('Error uploading banner:', error);
+        const message = uploadedCount > 0
+          ? `${uploadedCount} banner berhasil diunggah sebelum terjadi kesalahan: ${error.message}`
+          : error.message || 'Gagal mengunggah banner.';
+        showToast(message, 'error');
+      } finally {
+        bannerFilesInput.value = '';
+        uploadBannerBtn.disabled = false;
+        uploadBannerBtn.textContent = 'Upload Banner';
+      }
+    });
+
+    window.deleteBannerImage = async function (bannerId, button) {
+      if (!isAdminLoggedIn || !bannerId) return;
+      if (!window.confirm('Hapus banner ini dari slider?')) return;
+
+      button.disabled = true;
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'deleteBanner',
+            password: adminPassword,
+            bannerId: bannerId
+          })
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          updateBannerData(result.data.banners);
+          showToast('Banner berhasil dihapus.', 'success');
+        } else {
+          showToast(result.message || 'Gagal menghapus banner.', 'error');
+          button.disabled = false;
+        }
+      } catch (error) {
+        console.error('Error deleting banner:', error);
+        showToast('Terjadi kesalahan jaringan saat menghapus banner.', 'error');
+        button.disabled = false;
+      }
+    };
 
     // Event Submit Form
     form.addEventListener('submit', async (e) => {
@@ -841,6 +1298,7 @@
         });
         const result = await response.json();
         if (result.status === 'success' && Array.isArray(result.data)) {
+          updateCampusName(result.settings && result.settings.campusName);
           // Jika ada ucapan baru masuk, langsung tampilkan yang terbaru
           if (overlayData.length > 0 && result.data.length > overlayData.length) {
             currentOverlayIndex = 0;
@@ -884,7 +1342,7 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-cyan-200">
-                  <span>✨</span> Ucapan Selamat
+                  <span>✨</span> Ucapan Selamat${campusName ? ` · ${escapeHTML(campusName)}` : ''}
                 </span>
                 <span class="text-xs text-white/60 font-medium">
                   ${escapeHTML(item.timestamp || '')}
