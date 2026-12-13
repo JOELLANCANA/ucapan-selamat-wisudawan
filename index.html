@@ -663,8 +663,8 @@
       }
     }
 
-    // Membuat inisial nama dan warna avatar konsisten
-    function getAvatarProps(name) {
+    // Menentukan warna avatar secara konsisten berdasarkan nama
+    function getAvatarColorClass(name) {
       const colors = [
         'bg-emerald-100 text-emerald-700',
         'bg-teal-100 text-teal-700',
@@ -676,17 +676,11 @@
         'bg-rose-100 text-rose-700'
       ];
       const cleanName = name.trim();
-      const parts = cleanName.split(' ');
-      const initials = parts.length > 1
-        ? (parts[0][0] + parts[1][0]).toUpperCase()
-        : cleanName.slice(0, 2).toUpperCase();
-
       let hash = 0;
       for (let i = 0; i < cleanName.length; i++) {
         hash = cleanName.charCodeAt(i) + ((hash << 5) - hash);
       }
-      const colorClass = colors[Math.abs(hash) % colors.length];
-      return { initials, colorClass };
+      return colors[Math.abs(hash) % colors.length];
     }
 
     // Sanitasi teks mencegah XSS
@@ -886,7 +880,7 @@
       }
 
       const cardsHTML = cachedUcapanData.map((item, index) => {
-        const { initials, colorClass } = getAvatarProps(item.nama);
+        const colorClass = getAvatarColorClass(item.nama);
         const details = [item.hubungan, item.namaWisudawan ? `Wisudawan: ${item.namaWisudawan}` : '']
           .filter(Boolean)
           .join(' · ');
@@ -906,8 +900,8 @@
         return `
           <article class="bg-white rounded-2xl p-5 border border-slate-100 shadow-card animate-card" style="animation-delay: ${Math.min(index * 50, 300)}ms">
             <div class="flex items-start gap-3.5">
-              <div class="w-10 h-10 rounded-full ${colorClass} flex items-center justify-center font-bold text-xs shrink-0 select-none">
-                ${escapeHTML(initials)}
+              <div class="w-10 h-10 rounded-full ${colorClass} flex items-center justify-center text-xl shrink-0 select-none" aria-hidden="true">
+                🎓
               </div>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-2">
@@ -1363,7 +1357,6 @@
       }
 
       const item = overlayData[currentOverlayIndex];
-      const { initials } = getAvatarProps(item.nama);
       const details = [item.hubungan, item.namaWisudawan ? `Wisudawan: ${item.namaWisudawan}` : '']
         .filter(Boolean)
         .join(' · ');
@@ -1376,8 +1369,8 @@
           
           <div class="flex items-start gap-4 pl-2">
             <!-- Avatar Inisial -->
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 flex items-center justify-center font-bold text-base text-white shadow-lg shrink-0 border border-white/30">
-              ${escapeHTML(initials)}
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-blue-600 flex items-center justify-center text-2xl shadow-lg shrink-0 border border-white/30" aria-hidden="true">
+              🎓
             </div>
 
             <!-- Konten Nama & Ucapan -->
