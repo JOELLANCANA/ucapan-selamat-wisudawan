@@ -642,6 +642,13 @@
       }, 3800);
     }
 
+    function getAdminActionErrorMessage(result, fallback) {
+      if (result && result.message === 'Nama, hubungan, nama wisudawan, dan ucapan wajib diisi.') {
+        return 'Apps Script yang terhubung masih versi lama. Perbarui Code.gs dan deploy versi baru agar pengaturan dan banner bisa disimpan.';
+      }
+      return result && result.message ? result.message : fallback;
+    }
+
     // Mengatur status loading tombol kirim
     function setSubmitting(isLoading) {
       submitBtn.disabled = isLoading;
@@ -704,6 +711,24 @@
       });
     }
 
+    window.handleBannerImageError = function (image) {
+      const fallbackUrl = image.dataset.fallbackUrl;
+      if (fallbackUrl && image.src !== fallbackUrl) {
+        image.dataset.fallbackUrl = '';
+        image.src = fallbackUrl;
+        return;
+      }
+
+      image.classList.add('hidden');
+      console.error('Banner gagal dimuat dari Google Drive.');
+      if (bannerSlides.querySelectorAll('.banner-slide:not(.hidden)').length === 0) {
+        const status = document.createElement('p');
+        status.className = 'absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-sm font-medium text-white';
+        status.textContent = 'Banner tidak dapat dimuat. Pastikan akses Google Drive diatur ke siapa saja yang memiliki link.';
+        bannerSlides.appendChild(status);
+      }
+    };
+
     function startBannerAutoplay() {
       if (bannerItems.length < 2
         || bannerAutoplayTimer
@@ -731,7 +756,9 @@
 
       bannerAdminList.innerHTML = bannerItems.map((banner, index) => `
         <div class="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-2">
-          <img src="${escapeHTML(banner.url)}" alt="" class="h-10 w-16 rounded-lg object-cover bg-slate-200" />
+          <img src="${escapeHTML(banner.url)}" data-fallback-url="${escapeHTML(banner.fallbackUrl || '')}"
+            onerror="handleBannerImageError(this)" alt=""
+            class="h-10 w-16 rounded-lg object-cover bg-slate-200" />
           <span class="flex-1 text-xs font-medium text-slate-600">Banner ${index + 1}</span>
           <button type="button" data-banner-delete="${escapeHTML(banner.id)}"
             class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
@@ -745,6 +772,20 @@
       stopBannerAutoplay();
       bannerItems = Array.isArray(banners)
         ? banners.filter(item => item && item.id && item.url)
+          .map(item => {
+            const id = String(item.id);
+            const resourceKeyQuery = item.resourceKey
+              ? '&resourcekey=' + encodeURIComponent(item.resourceKey)
+              : '';
+            const encodedId = encodeURIComponent(id);
+            return {
+              id: id,
+              url: `https://drive.google.com/thumbnail?id=${encodedId}&sz=w1600${resourceKeyQuery}`,
+              fallbackUrl: item.fallbackUrl
+                || item.url
+                || `https://drive.google.com/uc?export=view&id=${encodedId}${resourceKeyQuery}`
+            };
+          })
         : [];
       currentBannerIndex = 0;
       renderBannerAdminList();
@@ -760,6 +801,7 @@
 
       bannerSlides.innerHTML = bannerItems.map((banner, index) => `
         <img src="${escapeHTML(banner.url)}" alt="Banner acara ${index + 1}"
+          data-fallback-url="${escapeHTML(banner.fallbackUrl || '')}" onerror="handleBannerImageError(this)"
           aria-hidden="${index === 0 ? 'false' : 'true'}"
           class="banner-slide absolute inset-0 h-full w-full object-cover ${index === 0 ? 'is-active' : ''}" />
       `).join('');
@@ -1080,7 +1122,7 @@
           updateCampusName(result.data.campusName);
           showToast('Nama kampus berhasil disimpan.', 'success');
         } else {
-          showToast(result.message || 'Gagal menyimpan nama kampus.', 'error');
+          showToast(getAdminActionErrorMessage(result, 'Gagal menyimpan nama kampus.'), 'error');
         }
       } catch (error) {
         console.error('Error saving campus name:', error);
@@ -1157,7 +1199,7 @@
           const result = await response.json();
 
           if (result.status !== 'success') {
-            throw new Error(result.message || `Gagal mengunggah ${file.name}.`);
+            throw new Error(getAdminActionErrorMessage(result, `Gagal mengunggah ${file.name}.`));
           }
 
           updateBannerData(result.data.banners);
@@ -1200,7 +1242,7 @@
           updateBannerData(result.data.banners);
           showToast('Banner berhasil dihapus.', 'success');
         } else {
-          showToast(result.message || 'Gagal menghapus banner.', 'error');
+          showToast(getAdminActionErrorMessage(result, 'Gagal menghapus banner.'), 'error');
           button.disabled = false;
         }
       } catch (error) {

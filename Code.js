@@ -141,10 +141,20 @@ function saveBannerIds(bannerIds) {
 }
 
 function getPublicBanners(bannerIds) {
-  return bannerIds.map(id => ({
-    id: id,
-    url: 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(id)
-  }));
+  return bannerIds.map(id => {
+    const encodedId = encodeURIComponent(id);
+    const resourceKey = DriveApp.getFileById(id).getResourceKey() || '';
+    const resourceKeyQuery = resourceKey
+      ? '&resourcekey=' + encodeURIComponent(resourceKey)
+      : '';
+
+    return {
+      id: id,
+      resourceKey: resourceKey,
+      url: 'https://drive.google.com/thumbnail?id=' + encodedId + '&sz=w1600' + resourceKeyQuery,
+      fallbackUrl: 'https://drive.google.com/uc?export=view&id=' + encodedId + resourceKeyQuery
+    };
+  });
 }
 
 function getBannerFolder() {
